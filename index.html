@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ITAC - نموذج محاسبي تجريبي</title>
+
+  <!-- Google Font: Tajawal -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --green-dark: #0F5A2B;   /* رئيسي */
+      --green-mid:  #2E8F4A;
+      --white:      #FFFFFF;
+      --light-gray: #EEF6EF;
+      --muted:      #666666;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Tajawal',system-ui,Segoe UI,Arial,Helvetica,sans-serif;background:var(--white);color:#0B2B18}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1140px;margin:28px auto;padding:20px}
+
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;background:var(--green-dark);color:var(--white);padding:18px 28px;border-radius:8px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo-circle{width:56px;height:56px;background:linear-gradient(135deg,var(--green-mid),var(--green-dark));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--white);font-size:18px}
+    .brand h1{margin:0;font-size:18px;line-height:1}
+    .brand p{margin:0;font-size:12px;opacity:.9}
+
+    /* Top nav (buttons) */
+    .top-actions{display:flex;gap:10px;align-items:center}
+    .btn{
+      background:var(--white);color:var(--green-dark);padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;
+      box-shadow:0 2px 6px rgba(0,0,0,0.06)
+    }
+    .btn-ghost{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,0.14)}
+    .btn-primary{background:var(--green-mid);color:var(--white)}
+
+    /* Main layout */
+    .main{display:flex;gap:24px;margin-top:18px}
+    .sidebar{width:260px;background:#fff;border-radius:8px;padding:16px;border:1px solid #F0F5F0}
+    .sidebar .user{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+    .avatar{width:56px;height:56px;border-radius:8px;background:var(--light-gray);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .menu{display:flex;flex-direction:column;gap:8px}
+    .menu button{background:transparent;border:none;padding:10px;border-radius:8px;text-align:right;cursor:pointer;font-weight:600;color:#0B2B18}
+    .menu button.active{background:var(--green-mid);color:#fff}
+
+    .content{flex:1;background:#fff;border-radius:8px;padding:20px;border:1px solid #F0F5F0;min-height:520px}
+
+    /* Hero */
+    .hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px}
+    .hero .hero-text h2{margin:0;font-size:28px;color:var(--green-dark)}
+    .hero .hero-text p{margin:6px 0 0;color:var(--muted)}
+    .hero .hero-actions{display:flex;gap:10px}
+
+    /* Cards */
+    .cards{display:flex;gap:14px;margin-top:18px}
+    .card{flex:1;background:linear-gradient(180deg,var(--white),#F8FFF8);padding:14px;border-radius:8px;border:1px solid #F0F5F0;box-shadow:0 2px 8px rgba(13,84,41,0.03)}
+    .card h3{margin:0;font-size:14px;color:var(--muted)}
+    .card .value{font-size:22px;font-weight:800;color:var(--green-dark);margin-top:8px}
+
+    /* Table */
+    table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+    th,td{padding:10px;border-bottom:1px solid #E9F3EA;text-align:right}
+    th{background:#FAFFF9;color:var(--muted);font-weight:700}
+    .table-small td{font-size:13px}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* Input forms */
+    .form-row{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .form-row .col{flex:1}
+    input[type="text"], input[type="date"], input[type="number"], select, textarea{
+      width:100%;padding:10px;border-radius:8px;border:1px solid #E3EFE3;background:#fff;font-size:14px
+    }
+    textarea{min-height:80px;resize:vertical}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* modal overlay */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:none;align-items:center;justify-content:center;z-index:60}
+    .modal{background:#fff;padding:18px;border-radius:10px;min-width:620px;box-shadow:0 8px 30px rgba(0,0,0,0.15)}
+    .modal .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .modal .modal-body{margin-top:8px}
+
+    /* footer */
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:900px){
+      .main{flex-direction:column}
+      .sidebar{width:100%}
+      .modal{width:90%}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-circle">ITAC</div>
+        <div>
+          <h1>ITAC</h1>
+          <p>ريادة وابتكار في عالم التقنية الحديثة</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-ghost" id="homeBtn">الرئيسية</button>
+        <button class="btn" id="journalEntryBtn">إدخال قيد</button>
+        <button class="btn" id="journalBtn">دفتر اليومية</button>
+        <button class="btn" id="ledgerBtn">دفتر الأستاذ</button>
+        <button class="btn btn-primary" id="reportsBtn">التقارير</button>
+      </div>
+    </header>
+
+    <div class="main">
+      <aside class="sidebar">
+        <div class="user">
+          <div class="avatar">ر</div>
+          <div>
+            <div style="font-weight:700">ريناد عبد العزيز</div>
+            <div class="muted">طالب محاسبة</div>
+          </div>
+        </div>
+        <div class="menu">
+            <button class="active" data-view="home">الرئيسية</button><!doctype html>
+          <button data-view="entry">القيود اليومية</button>
+          <button data-view="journal">دفتر اليومية</button>
+          <button data-view="ledger">دفتر الأستاذ</button>
+          <button data-view="reports">التقارير</button>
+        </div>
+
+        <div style="margin-top:18px" class="muted">
+          <div>النظام تجريبي وحفظ محلي (localStorage)</div>
+          <div style="margin-top:8px">يمكنك تصدير البيانات يدوياً من التقارير لاحقاً.</div>
+        </div>
+      </aside>
+
+      <main class="content">
+
+        <!-- HOME -->
+        <section id="view-home" class="view">
+          <div class="hero">
+            <div class="hero-text">
+              <h2>ITAC</h2>
+              <p>نظام محاسبي تعليمي افتراضي لطلاب المحاسبة — جرّب إدخال القيد ثم راجع دفتر اليومية ودفتر الأستاذ.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn-primary" id="startNow">ابدأ الآن</button>
+            </div>
+          </div>
+
+          <div class="cards">
+            <div class="card">
+              <h3>إجمالي القيود المسجلة</h3>
+              <div class="value" id="totalEntries">0</div>
+            </div>
+            <div class="card">
+              <h3>إجمالي الإيرادات</h3>
+              <div class="value" id="totalRevenue">0 ر.س</div>
+            </div>
+            <div class="card">
+              <h3>إجمالي المصروفات</h3>
+              <div class="value" id="totalExpenses">0 ر.س</div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px" class="muted">استخدمي الزر "إدخال قيد" أعلى الشاشة لبدء تسجيل قيودك المالية.</div>
+        </section>
+
+        <!-- ENTRY (form) -->
+        <section id="view-entry" class="view" style="display:none">
+          <h2>إدخال قيد يومي — Journal Entry</h2>
+
+          <div style="margin-top:12px;border-radius:8px;padding:14px;background:var(--light-gray)">
+            <div class="small">املأي بيانات القيد ثم اضغطي "إرسال القيد".</div>
+
+            <div class="form-row" style="margin-top:12px">
+              <div class="col">
+                <label class="small">التاريخ</label>
+                <input type="date" id="entryDate" />
+              </div>
+              <div class="col">
+                <label class="small">رقم القيد (تلقائي)</label>
+                <input type="text" id="entryNumber" disabled />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="col">
+                <label class="small">حساب المدين</label>
+                <select id="debitAccount">
+                  <option value="نقدية">نقدية</option>
+                  <option value="المبيعات">المبيعات</option>
+                  <option value="المصروفات">المصروفات</option>
+                  <option value="المخزون">المخزون</option>
+                  <option value="إيرادات خدمات">إيرادات خدمات</option>
+                </select>
+              </div>
+              <div class="col">
+                <label class="small">مبلغ المدين (ر.س)</label>
+                <input type="number" id="debitAmount" min="0" step="0.01" value="0" />
+              </div>
+            </div>
+
+            <div class="form-row"><button class="active" data-view="home">الرئيسية</button><!doctype html>
+
+              <div class="col">
+                <label class="small">حساب الدائن</label>
+                <select id="creditAccount">
+                  <option value="نقدية">نقدية</option>
+                  <option value="المبيعات">المبيعات</option>
+                  <option value="المصروفات">المصروفات</option>
+                  <option value="المخزون">المخزون</option>
+                  <option value="إيرادات خدمات">إيرادات خدمات</option>
+                </select>
+              </div>
+              <div class="col">
+                <label class="small">مبلغ الدائن (ر.س)</label>
+                <input type="number" id="creditAmount" min="0" step="0.01" value="0" />
+              </div>
+            </div>
+
+            <div style="margin-top:10px">
+              <label class="small">البيان / الوصف</label>
+              <textarea id="entryDescription" placeholder="وصف القيد أو ملاحظات"></textarea>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:10px;justify-content:flex-start">
+              <button class="btn-primary" id="saveEntryBtn">إرسال القيد</button>
+              <button class="btn" id="resetFormBtn">إفراغ النموذج</button>
+            </div>
+
+            <div id="entryMsg" class="muted" style="margin-top:10px"></div>
+          </div>
+        </section>
+
+        <!-- JOURNAL (list) -->
+        <section id="view-journal" class="view" style="display:none">
+          <h2>دفتر اليومية — Journal</h2>
+          <div class="muted">عرض جميع القيود المدخلة بترتيب زمني.</div>
+
+          <table id="journalTable">
+            <thead>
+              <tr><th>التاريخ</th><th>رقم القيد</th><th>البيان</th><th>المدين (ر.س)</th><th>الدائن (ر.س)</th><th>الحركات</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <div style="margin-top:10px">
+            <button class="btn" id="exportJournalBtn">تصدير CSV</button>
+            <button class="btn" id="clearAllBtn" style="background:#fff;color:#c33;border:1px solid #f3d6d6">مسح كل القيود</button>
+          </div>
+        </section>
+
+        <!-- LEDGER -->
+        <section id="view-ledger" class="view" style="display:none">
+          <h2>دفتر الأستاذ — Ledger</h2>
+          <div class="muted">تجميع للحسابات: مدين، دائن، ورصيد.</div>
+
+          <table id="ledgerTable" class="table-small">
+            <thead>
+              <tr><th>الحساب</th><th>إجمالي مدين (ر.س)</th><th>إجمالي دائن (ر.س)</th><th>الرصيد (دائن/مدين)</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="view-reports" class="view" style="display:none">
+          <h2>التقارير المالية — Reports</h2>
+
+          <div class="cards" style="margin-top:8px">
+            <div class="card">
+              <h3>إجمالي الإيرادات</h3>
+              <div class="value" id="reportRevenue">0 ر.س</div>
+            </div>
+            <div class="card">
+              <h3>إجمالي المصروفات</h3>
+              <div class="value" id="reportExpenses">0 ر.س</div>
+            </div>
+            <div class="card">
+              <h3>صافي الربح</h3>
+              <div class="value" id="reportProfit">0 ر.س</div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px">
+            <button class="btn" id="exportReportBtn">تصدير تقرير (CSV)</button>
+            <button class="btn" id="backHomeBtn">الرجوع للرئيسية</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <footer>ITAC — نموذج تعليمي تجريبي | حفظ محلي فقط</footer>
+  </div>
+
+  <!-- Modal (for confirmations if needed) -->
+  <div id="overlay" class="overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <strong id="modalTitle">تأكيد</strong>
+        <button class="btn" id="closeModal">إغلاق</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /*********************
+     * بيانات وتخزين
+     *********************/
+    const STORAGE_KEY = 'itac_entries_v1';
+
+    // جلب القيود من localStorage
+    function loadEntries(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      }catch(e){
+        console.error('خطأ في قراءة التخزين', e);
+        return [];
+      }
+    }
+
+    // حفظ القيود في localStorage
+    function saveEntries(entries){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    // إنشاء رقم قيد تلقائي (1+ أعلى رقم موجود)
+    function nextEntryNumber(entries){
+      if(!entries || entries.length === 0) return 1;
+      const max = entries.reduce((m,e)=> Math.max(m, Number(e.number)||0), 0);
+      return max + 1;
+    }
+
+    /*********************
+     * إدارة العرض (single-page)
+     *********************/
+    const views = ['home','entry','journal','ledger','reports'];
+    function showView(name){
+      views.forEach(v=>{
+        const el = document.getElementById('view-' + v);
+        if(el) el.style.display = (v === name) ? '' : 'none';
+      });
+      // update active in sidebar
+      document.querySelectorAll('.menu button').forEach(b=>{
+        b.classList.toggle('active', b.dataset.view === name);
+      });
+    }
+
+    /*********************
+     * عمليات القيد (CRUD بسيطة)
+     *********************/
+    function renderCounts(){
+      const entries = loadEntries();
+      document.getElementById('totalEntries').textContent = entries.length;
+      // حساب الإيرادات والمصروفات الافتراضي: 
+      // نفترض الحساب "المبيعات" و"إيرادات خدمات" تعتبر إيرادات (دائن) بينما "المصروفات" تعتبر مصروفات (مدين)
+      let revenue = 0, expenses = 0;
+      entries.forEach(e=>{
+        // نعتبر أن المبلغ في خانة الدائن إذا الحساب إيراد
+        if(e.creditAccount === 'المبيعات' || e.creditAccount === 'إيرادات خدمات') revenue += Number(e.creditAmount || 0);
+        if(e.debitAccount === 'المصروفات') expenses += Number(e.debitAmount || 0);
+      });
+      document.getElementById('totalRevenue').textContent = revenue.toLocaleString() + ' ر.س';
+      document.getElementById('totalExpenses').textContent = expenses.toLocaleString() + ' ر.س';
+      document.getElementById('reportRevenue').textContent = revenue.toLocaleString() + ' ر.س';
+      document.getElementById('reportExpenses').textContent = expenses.toLocaleString() + ' ر.س';
+      document.getElementById('reportProfit').textContent = (revenue - expenses).toLocaleString() + ' ر.س';
+    }
+
+    function updateEntryNumber(){
+      const entries = loadEntries();
+      const num = nextEntryNumber(entries);
+      document.getElementById('entryNumber').value = num;
+      // default date to today if empty
+      const d = document.getElementById('entryDate');
+      if(!d.value){
+        const today = new Date().toISOString().slice(0,10);
+        d.value = today;
+      }
+    }
+
+    function addEntryFromForm(){
+      const date = document.getElementById('entryDate').value;
+      const number = document.getElementById('entryNumber').value;
+      const debitAccount = document.getElementById('debitAccount').value;
+      const debitAmount = parseFloat(document.getElementById('debitAmount').value) || 0;
+      const creditAccount = document.getElementById('creditAccount').value;
+      const creditAmount = parseFloat(document.getElementById('creditAmount').value) || 0;
+      const description = document.getElementById('entryDescription').value.trim();
+
+      // تحقق بسيط: المدين يساوي الدائن وغير صفري
+      if(debitAmount <= 0 || creditAmount <= 0){
+        showMsg('entryMsg','يجب إدخال مبالغ صحيحة أكبر من صفر لكل من المدين والدائن.', true);
+        return;
+      }
+      // يسمح بأن تكون الحسابات نفسها لكن عمومًا السماح أو لا متروكلك — هنا نسمح
+      if(Math.abs(debitAmount - creditAmount) > 0.001){
+        showMsg('entryMsg','المبلغ في خانة المدين يجب أن يساوي المبلغ في خانة الدائن.', true);
+        return;
+      }
+
+      const entries = loadEntries();
+      const newEntry = {
+        id: Date.now(),
+        date,
+        number: Number(number),
+        debitAccount,
+        debitAmount,
+        creditAccount,
+        creditAmount,
+        description
+      };
+      entries.push(newEntry);
+      saveEntries(entries);
+      renderJournalTable();
+      renderLedger();
+      renderCounts();
+      showMsg('entryMsg','تم حفظ القيد بنجاح.');
+      clearFormFields();
+      updateEntryNumber();
+    }
+
+    function clearFormFields(){
+      document.getElementById('debitAmount').value = '0';
+      document.getElementById('creditAmount').value = '0';
+      document.getElementById('entryDescription').value = '';
+    }
+
+    function showMsg(elId, text, isError=false){
+      const el = document.getElementById(elId);
+      if(!el) return;
+      el.textContent = text;
+      el.style.color = isError ? '#c33' : '#0a6a2f';
+      setTimeout(()=>{ if(el.textContent === text) el.textContent = ''; }, 3500);
+    }
+
+    /*********************
+     * جدول دفتر اليومية
+     *********************/
+    function renderJournalTable(){
+      const entries = loadEntries().sort((a,b)=> a.number - b.number);
+      const tbody = document.querySelector('#journalTable tbody');
+      tbody.innerHTML = '';
+      entries.forEach(e=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${e.date}</td>
+          <td>${e.number}</td>
+          <td>${escapeHtml(e.description || '')}</td>
+          <td style="text-align:right">${(e.debitAmount||0).toLocaleString()}</td>
+          <td style="text-align:right">${(e.creditAmount||0).toLocaleString()}</td>
+          <td><button class="btn" data-id="${e.id}" onclick="deleteEntry(${e.id})" style="background:#fff;color:#c33;border:1px solid #f3d6d6">حذف</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function deleteEntry(id){
+      if(!confirm('هل تريد حذف هذا القيد؟')) return;
+      let entries = loadEntries();
+      entries = entries.filter(e=> e.id !== id);
+      saveEntries(entries);
+      renderJournalTable();
+      renderLedger();
+      renderCounts();
+    }
+
+    /*********************
+     * دفتر الأستاذ (مجموعة حسب الحساب)
+     *********************/
+    function renderLedger(){
+      const entries = loadEntries();
+      // نجمع حسب اسم الحساب: مدين وإجمالي، دائن إجمالي
+      const map = {};
+      entries.forEach(e=>{
+        // debit
+        if(!map[e.debitAccount]) map[e.debitAccount] = {debit:0, credit:0};
+        map[e.debitAccount].debit += Number(e.debitAmount || 0);
+        // credit
+        if(!map[e.creditAccount]) map[e.creditAccount] = {debit:0, credit:0};
+        map[e.creditAccount].credit += Number(e.creditAmount || 0);
+      });
+
+      const tbody = document.querySelector('#ledgerTable tbody');
+      tbody.innerHTML = '';
+      Object.keys(map).forEach(account=>{
+        const obj = map[account];
+        // حساب الرصيد: إذا المدين > الدائن => رصيد مدين، والعكس
+        const balance = obj.debit - obj.credit; // +ve => مدين، -ve => دائن
+        const balanceText = (Math.abs(balance)).toLocaleString() + ' ر.س ' + (balance>0 ? 'مدين' : (balance<0 ? 'دائن' : 'متوازن'));
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align:right">${escapeHtml(account)}</td>
+          <td style="text-align:right">${obj.debit.toLocaleString()}</td>
+          <td style="text-align:right">${obj.credit.toLocaleString()}</td>
+          <td style="text-align:right">${balanceText}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /*********************
+     * تقارير وتصدير
+     *********************/
+    function computeReport(){
+      const entries = loadEntries();
+      let revenue = 0, expenses = 0;
+      entries.forEach(e=>{
+        if(e.creditAccount === 'المبيعات' || e.creditAccount === 'إيرادات خدمات') revenue += Number(e.creditAmount||0);
+        if(e.debitAccount === 'المصروفات') expenses += Number(e.debitAmount||0);
+      });
+      return {revenue, expenses, profit: revenue - expenses};
+    }
+
+    function exportToCSV(rows, filename='export.csv'){
+      const csvContent = rows.map(r=> r.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function exportJournalCSV(){
+      const entries = loadEntries();
+      const rows = [['التاريخ','رقم القيد','البيان','المدين','الدائن','حساب المدين','حساب الدائن']];
+      entries.forEach(e=>{
+        rows.push([e.date,e.number,e.description || '', e.debitAmount, e.creditAmount, e.debitAccount, e.creditAccount]);
+      });
+      exportToCSV(rows, 'itac_journal.csv');
+    }
+
+    function exportReportCSV(){
+      const rep = computeReport();
+      const rows = [
+        ['بند','قيمة (ر.س)'],
+        ['إجمالي الإيرادات', rep.revenue],
+        ['إجمالي المصروفات', rep.expenses],
+        ['صافي الربح', rep.profit]
+      ];
+      exportToCSV(rows, 'itac_report.csv');
+    }
+
+    /*********************
+     * أدوات صغيرة
+     *********************/
+    function escapeHtml(text){
+      return text.replaceAll && text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    }
+
+    /*********************
+     * تهيئة الأحداث
+     *********************/
+    document.addEventListener('DOMContentLoaded', ()=>{
+
+      // ربط أزرار التوب
+      document.getElementById('homeBtn').addEventListener('click', ()=> showView('home'));
+      document.getElementById('journalEntryBtn').addEventListener('click', ()=> showView('entry'));
+      document.getElementById('journalBtn').addEventListener('click', ()=> showView('journal'));
+      document.getElementById('ledgerBtn').addEventListener('click', ()=> showView('ledger'));
+      document.getElementById('reportsBtn').addEventListener('click', ()=> showView('reports'));
+
+      // زر البدا الآن
+      document.getElementById('startNow').addEventListener('click', ()=> showView('entry'));
+
+      // sidebar menu
+      document.querySelectorAll('.menu button').forEach(b=>{
+        b.addEventListener('click', ()=> showView(b.dataset.view));
+      });
+
+      // form actions
+      document.getElementById('saveEntryBtn').addEventListener('click', ()=> addEntryFromForm());
+      document.getElementById('resetFormBtn').addEventListener('click', ()=> clearFormFields());
+
+      // export & clear
+      document.getElementById('exportJournalBtn').addEventListener('click', ()=> exportJournalCSV());
+      document.getElementById('exportReportBtn').addEventListener('click', ()=> exportReportCSV());
+      document.getElementById('clearAllBtn').addEventListener('click', ()=>{
+        if(confirm('سيتم حذف كل القيود المسجلة من هذا المتصفح. هل تريدي المتابعة؟')){
+          localStorage.removeItem(STORAGE_KEY);
+          renderJournalTable(); renderLedger(); renderCounts();
+        }
+      });
+
+      // back home in reports
+      document.getElementById('backHomeBtn').addEventListener('click', ()=> showView('home'));
+
+      // modal close
+      document.getElementById('closeModal').addEventListener('click', ()=> {
+        document.getElementById('overlay').style.display = 'none';
+      });
+
+      // export via button in journal
+      document.getElementById('exportJournalBtn').addEventListener('click', exportJournalCSV);
+
+      // set initial values
+      updateEntryNumber();
+      renderJournalTable();
+      renderLedger();
+      renderCounts();
+    }); // DOMContentLoaded
+
+    // make functions accessible in inline handlers (deleteEntry used inline)
+    window.deleteEntry = deleteEntry;
+  </script>
+</body>
+</html>
